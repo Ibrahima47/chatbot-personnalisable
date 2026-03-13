@@ -1,0 +1,38 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Profil DEFAULT — base générique pour tous les chatbots
+# Chaque profil spécifique fusionne (override) par-dessus ce fichier.
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: "Assistant"
+description: "assistant généraliste"
+language: "fr"
+
+# Instructions métier injectées dans le prompt de synthèse (laisser vide ici)
+custom_instructions: ""
+
+# ── LLM ───────────────────────────────────────────────────────────────────────
+llm:
+  model: "llama3.1:8b"          # Modèle de chat principal
+  embed_model: "nomic-embed-text" # Modèle d'embeddings RAG
+  max_tokens: 4096
+  temperature: 0.2               # 0.0 = déterministe, 1.0 = créatif
+
+# ── Outils ────────────────────────────────────────────────────────────────────
+tools:
+  sql:
+    enabled: false
+    max_rows: 50
+    query_timeout: 10.0
+  rag:
+    enabled: false
+    top_k: 5
+    chunk_size: 500
+    chunk_overlap: 50
+
+# ── Interface embarquée (/ui) ─────────────────────────────────────────────────
+ui:
+  title: "Chatbot Assistant"
+  subtitle: "Propulsé par Ollama"
+  primary_color: "#14b8a6"
+  placeholder: "Écris ta question..."
+  welcome_message: ""

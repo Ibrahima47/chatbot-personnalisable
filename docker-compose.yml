@@ -1,0 +1,103 @@
+services:
+
+  # ── PostgreSQL + pgvector ────────────────────────────────────────────────────
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: chatbot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-chatbot_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chatbot_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-chatbot_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5444}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-chatbot_user} -d ${POSTGRES_DB:-chatbot_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - chatbot_net
+
+  # ── Ollama (LLM local) ────────────────────────────────────────────────────────
+  ollama:
+    image: ollama/ollama:latest
+    container_name: chatbot-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "${OLLAMA_PORT:-11441}:11434"
+    # ── GPU NVIDIA (décommenter si disponible) ───────────────────────────────
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+    networks:
+      - chatbot_net
+
+  # ── Service chatbot ───────────────────────────────────────────────────────────
+  chatbot:
+    build:
+      context: ./backend-chatbot
+      dockerfile: Dockerfile
+    container_name: chatbot-api
+    restart: unless-stopped
+    env_file:
+      - ./backend-chatbot/.env
+    environment:
+      # Ces valeurs sont toujours injectées, même si .env est absent
+      OLLAMA_BASE_URL: http://ollama:11434
+      DATABASE_URL: postgresql://${POSTGRES_USER:-chatbot_user}:${POSTGRES_PASSWORD:-chatbot_pass}@postgres:5432/${POSTGRES_DB:-chatbot_db}
+    ports:
+      - "${CHATBOT_PORT:-8010}:8002"
+    volumes:
+      # Documents RAG (pending/ et ingested/)
+      - ./backend-chatbot/rag-data:/app/rag-data
+      # Profils de personnalisation (rechargement sans rebuild)
+      - ./backend-chatbot/profiles:/app/profiles
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    networks:
+      - chatbot_net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8002/health')\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  # ── Config Studio (interface de gestion des profils) ─────────────────────────
+  frontend-config:
+    build:
+      context: ./frontend-config
+    container_name: chatbot-config-ui
+    restart: unless-stopped
+    ports:
+      - "${CONFIG_PORT:-3010}:80"
+    depends_on:
+      chatbot:
+        condition: service_healthy
+    networks:
+      - chatbot_net
+
+# ── Volumes persistants ───────────────────────────────────────────────────────
+volumes:
+  postgres_data:
+    name: chatbot_postgres_data
+  ollama_data:
+    name: chatbot_ollama_data
+
+# ── Réseau interne ────────────────────────────────────────────────────────────
+networks:
+  chatbot_net:
+    name: chatbot_network
+    driver: bridge

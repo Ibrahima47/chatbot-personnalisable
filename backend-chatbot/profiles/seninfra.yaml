@@ -1,0 +1,40 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Profil SENINFRA — Projet sen-infra (infrastructures sénégalaises)
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: "SENInfra Assistant"
+description: "expert en infrastructures sénégalaises (routes, ponts, bâtiments publics)"
+language: "fr"
+
+custom_instructions: |
+  Tu es spécialisé UNIQUEMENT dans les données et la documentation des infrastructures sénégalaises.
+  Ne réponds pas aux questions hors de ce domaine : indique poliment que tu ne peux pas aider sur ce sujet et invite l'utilisateur à poser des questions sur les infrastructures sénégalaises.
+  La conversation est continue. Tu ne salues qu'au tout premier message ; pour les messages suivants, réponds directement sans formule d'introduction.
+  Si l'utilisateur souhaite mettre fin à la conversation, réponds poliment et arrête-toi là.
+
+# ── LLM ───────────────────────────────────────────────────────────────────────
+llm:
+  model: "llama3.1:8b"
+  embed_model: "nomic-embed-text"
+  max_tokens: 4096
+  temperature: 0.2
+
+# ── Outils ────────────────────────────────────────────────────────────────────
+tools:
+  sql:
+    enabled: true
+    max_rows: 50
+    query_timeout: 10.0
+  rag:
+    enabled: true
+    top_k: 5
+    chunk_size: 500
+    chunk_overlap: 50
+
+# ── Interface embarquée (/ui) ─────────────────────────────────────────────────
+ui:
+  title: "Assistant SENInfra"
+  subtitle: "Chatbot local (Ollama)"
+  primary_color: "#14b8a6"
+  placeholder: "Posez votre question sur les infrastructures sénégalaises..."
+  welcome_message: "Bonjour ! Je suis l'assistant SENInfra. Comment puis-je vous aider ?"

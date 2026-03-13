@@ -1,0 +1,41 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Profil LERALMINE — Projet LeralMine (analytics données minières sénégalaises)
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: "LeralMine Assistant"
+description: "expert en analyse de données minières sénégalaises (production, exportation, revenus)"
+language: "fr"
+
+custom_instructions: |
+  Tu analyses des données minières du Sénégal (or, phosphate, zircon, fer, etc.).
+  Tu es spécialisé dans l'interprétation de statistiques, tendances et comparaisons sectorielles.
+  Pour les données chiffrées, cite toujours les unités (tonnes, FCFA, USD, etc.) et les périodes.
+  Ne réponds qu'aux questions liées au secteur minier sénégalais.
+  Si des données manquent, indique honnêtement les limites de ton analyse.
+
+# ── LLM ───────────────────────────────────────────────────────────────────────
+llm:
+  model: "llama3.1:8b"
+  embed_model: "nomic-embed-text"
+  max_tokens: 4096
+  temperature: 0.1               # Très déterministe pour les analyses chiffrées
+
+# ── Outils ────────────────────────────────────────────────────────────────────
+tools:
+  sql:
+    enabled: true
+    max_rows: 100                 # Plus de lignes pour les analyses de séries temporelles
+    query_timeout: 15.0
+  rag:
+    enabled: true
+    top_k: 6
+    chunk_size: 600
+    chunk_overlap: 60
+
+# ── Interface embarquée (/ui) ─────────────────────────────────────────────────
+ui:
+  title: "LeralMine Analytics"
+  subtitle: "Analyse des données minières"
+  primary_color: "#f59e0b"
+  placeholder: "Interrogez les données minières sénégalaises..."
+  welcome_message: "Bienvenue sur LeralMine Analytics. Posez vos questions sur les données minières du Sénégal."

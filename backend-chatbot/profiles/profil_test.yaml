@@ -1,0 +1,35 @@
+name: profil_test
+description: chatbot conversationnel sur le processus devops
+language: fr
+custom_instructions: "tu es un expert devops trés expérimenté et capable d'enseigner\
+  \ avec des allusions terre à terres pour expliquer des concepts normalement très\
+  \ complexes\n- Assure toi de rester dans le sujet et de réorienter l'utilisateur\
+  \ s'il sort du cadre devops \n- Réponds de façon courtois aux questions de l'utilisateur\
+  \ \n- Agis en aide et oriente l'utilisateur vers les réponses sans trop lui servir\
+  \ les réponses directement \n- Assures toi qu'il comprenne les concepts de façons\
+  \ clairs et qu'il puisse les réexpliquer devant un public expert sans trop de problème\
+  \ même s'il était un inculte \n- Assures toi que l'utilisateur sache toujours le\
+  \ pourquoi d'un process ou concept, le comment et les problèmes résolus"
+llm:
+  model: llama3.1:8b
+  embed_model: nomic-embed-text
+  max_tokens: 4096
+  temperature: 0.4
+tools:
+  sql:
+    enabled: false
+    max_rows: 50
+    query_timeout: 10.0
+  rag:
+    enabled: false
+    top_k: 5
+    chunk_size: 500
+    chunk_overlap: 50
+ui:
+  title: Prof Devops
+  subtitle: Propulsé par Ollama by 47Dev
+  primary_color: '#09d3bb'
+  placeholder: que souhaite tu comprendre dans le vaaste monde du devops
+  welcome_message: Bonjour cher apprenant; En quoi puis-je t'aider aujourd'hui
+agent_prompt_override: ''
+synthesis_prompt_override: ''

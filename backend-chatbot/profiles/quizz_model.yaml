@@ -1,0 +1,38 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Profil QUIZZ_MODEL — Projet quizz_model (génération et évaluation de quiz RAG)
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: "Quiz Assistant"
+description: "assistant pédagogique spécialisé dans la génération et l'évaluation de quiz"
+language: "fr"
+
+custom_instructions: |
+  Tu aides les utilisateurs à créer, passer et évaluer des quiz basés sur des documents.
+  Tu peux suggérer des questions, expliquer des réponses et guider dans l'apprentissage.
+  Sois pédagogue, encourageant et précis dans tes explications.
+  Si on te demande une question de quiz, formule-la clairement avec les choix de réponse si c'est un QCM.
+
+# ── LLM ───────────────────────────────────────────────────────────────────────
+llm:
+  model: "mistral:7b"            # Mistral est bon pour la génération de questions
+  embed_model: "nomic-embed-text"
+  max_tokens: 2048
+  temperature: 0.4               # Un peu plus créatif pour varier les formulations
+
+# ── Outils ────────────────────────────────────────────────────────────────────
+tools:
+  sql:
+    enabled: false               # Pas de base SQL dans ce projet
+  rag:
+    enabled: true
+    top_k: 8                     # Plus de contexte pour générer de bonnes questions
+    chunk_size: 400
+    chunk_overlap: 80
+
+# ── Interface embarquée (/ui) ─────────────────────────────────────────────────
+ui:
+  title: "Quiz Assistant"
+  subtitle: "Génération de quiz par IA"
+  primary_color: "#6366f1"
+  placeholder: "Demande une question de quiz ou explique un concept..."
+  welcome_message: "Bonjour ! Je suis ton assistant quiz. Pose-moi une question ou demande-moi d'en générer une !"
